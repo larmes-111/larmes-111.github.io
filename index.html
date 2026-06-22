@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>员工培训记录与证书管理系统</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <header class="header">
+        <div class="header-content">
+            <div class="header-title">
+                <h1>员工培训记录与证书管理系统</h1>
+                <p class="subtitle">Training Records & Certificate Management</p>
+            </div>
+            <div class="annual-credits">
+                <div class="credits-circle">
+                    <span class="credits-current">20</span>
+                    <span class="credits-separator">/</span>
+                    <span class="credits-total">60</span>
+                </div>
+                <span class="credits-label">年度学分</span>
+            </div>
+        </div>
+    </header>
+
+    <main class="main-content">
+        <!-- 统计看板 -->
+        <section class="stats-section">
+            <div class="stats-card">
+                <div class="stat-item">
+                    <span class="stat-value" id="avgHours">24h</span>
+                    <span class="stat-label">人均培训时长</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-value" id="totalCredits">20/60</span>
+                    <span class="stat-label">已获学分</span>
+                </div>
+            </div>
+            <div class="stats-card completion-rates">
+                <h3>各类课程完成率</h3>
+                <div class="rate-item">
+                    <span class="rate-label">技能培训</span>
+                    <div class="rate-bar">
+                        <div class="rate-fill skill" style="width: 50%"></div>
+                    </div>
+                    <span class="rate-value">50%</span>
+                </div>
+                <div class="rate-item">
+                    <span class="rate-label">管理培训</span>
+                    <div class="rate-bar">
+                        <div class="rate-fill management" style="width: 33%"></div>
+                    </div>
+                    <span class="rate-value">33%</span>
+                </div>
+                <div class="rate-item">
+                    <span class="rate-label">安全培训</span>
+                    <div class="rate-bar">
+                        <div class="rate-fill safety" style="width: 67%"></div>
+                    </div>
+                    <span class="rate-value">67%</span>
+                </div>
+            </div>
+            <div class="stats-card chart-card">
+                <h3>月度培训趋势</h3>
+                <div class="chart-container" id="trendChart">
+                    <div class="chart-bars">
+                        <div class="bar-item">
+                            <div class="bar" style="height: 20%"></div>
+                            <span class="bar-label">1月</span>
+                        </div>
+                        <div class="bar-item">
+                            <div class="bar" style="height: 40%"></div>
+                            <span class="bar-label">2月</span>
+                        </div>
+                        <div class="bar-item">
+                            <div class="bar" style="height: 30%"></div>
+                            <span class="bar-label">3月</span>
+                        </div>
+                        <div class="bar-item">
+                            <div class="bar" style="height: 60%"></div>
+                            <span class="bar-label">4月</span>
+                        </div>
+                        <div class="bar-item">
+                            <div class="bar" style="height: 80%"></div>
+                            <span class="bar-label">5月</span>
+                        </div>
+                        <div class="bar-item">
+                            <div class="bar active" style="height: 50%"></div>
+                            <span class="bar-label">6月</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="stats-card goal-card">
+                <h3>年度学分目标</h3>
+                <div class="goal-progress">
+                    <div class="goal-circle">
+                        <svg viewBox="0 0 100 100">
+                            <circle class="goal-bg" cx="50" cy="50" r="45"></circle>
+                            <circle class="goal-fill" cx="50" cy="50" r="45"></circle>
+                        </svg>
+                        <div class="goal-text">
+                            <span class="goal-percent">33%</span>
+                            <span class="goal-desc">已完成</span>
+                        </div>
+                    </div>
+                    <div class="goal-details">
+                        <span class="goal-current">20 / 60 学分</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 培训记录 -->
+        <section class="records-section">
+            <div class="section-header">
+                <h2>培训记录 (<span id="recordCount">10</span>)</h2>
+                <div class="filter-tabs">
+                    <button class="tab-btn active" data-filter="all">全部</button>
+                    <button class="tab-btn" data-filter="skill">技能</button>
+                    <button class="tab-btn" data-filter="management">管理</button>
+                    <button class="tab-btn" data-filter="safety">安全</button>
+                </div>
+            </div>
+            <div class="records-list" id="recordsList">
+                <!-- 记录将通过JS动态渲染 -->
+            </div>
+        </section>
+
+        <!-- 培训心得精选 -->
+        <section class="testimonials-section">
+            <h2>培训心得精选</h2>
+            <div class="testimonials-grid" id="testimonialsGrid">
+                <!-- 心得将通过JS动态渲染 -->
+            </div>
+        </section>
+    </main>
+
+    <footer class="footer">
+        <p>员工培训记录与证书管理系统 | 2026</p>
+    </footer>
+
+    <!-- 添加/编辑记录弹窗 -->
+    <div class="modal" id="recordModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="modalTitle">添加培训记录</h3>
+                <button class="modal-close" onclick="closeModal()">&times;</button>
+            </div>
+            <form id="recordForm">
+                <input type="hidden" id="recordId">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="courseName">课程名称 <span class="required">*</span></label>
+                        <input type="text" id="courseName" placeholder="输入课程名称" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="instructor">讲师/负责人</label>
+                        <input type="text" id="instructor" placeholder="输入讲师姓名">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="department">部门</label>
+                        <select id="department">
+                            <option value="技术部">技术部</option>
+                            <option value="人事部">人事部</option>
+                            <option value="财务部">财务部</option>
+                            <option value="销售部">销售部</option>
+                            <option value="市场部">市场部</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="category">培训类别</label>
+                        <select id="category">
+                            <option value="skill">技能培训</option>
+                            <option value="management">管理培训</option>
+                            <option value="safety">安全培训</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="hours">培训时长(h)</label>
+                        <input type="number" id="hours" placeholder="如：8" min="0">
+                    </div>
+                    <div class="form-group">
+                        <label for="credits">学分</label>
+                        <input type="number" id="credits" placeholder="如：3" min="0" step="0.5">
+                    </div>
+                </div>
+                <div class="form-group full">
+                    <label for="progress">学习进度(%)</label>
+                    <input type="range" id="progress" min="0" max="100" value="0">
+                    <span class="progress-value" id="progressValue">0%</span>
+                </div>
+                <div class="form-group full">
+                    <label for="comment">培训心得(可选)</label>
+                    <textarea id="comment" rows="3" placeholder="写下您的学习心得..."></textarea>
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn btn-secondary" onclick="closeModal()">取消</button>
+                    <button type="submit" class="btn btn-primary">保存</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 删除确认弹窗 -->
+    <div class="modal" id="deleteModal">
+        <div class="modal-content modal-small">
+            <p class="delete-tip">确定要删除这条培训记录吗？</p>
+            <div class="modal-actions">
+                <button class="btn btn-secondary" onclick="closeDeleteModal()">取消</button>
+                <button class="btn btn-danger" id="confirmDelete">确定删除</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 添加按钮 -->
+    <button class="fab" onclick="openModal()">+</button>
+
+    <script src="js/main.js"></script>
+</body>
+</html>
+
+    <!-- SVG渐变定义 -->
+    <svg style="position:absolute;width:0;height:0">
+        <defs>
+            <linearGradient id="gradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" style="stop-color:#667eea"/>
+                <stop offset="100%" style="stop-color:#764ba2"/>
+            </linearGradient>
+        </defs>
+    </svg>
